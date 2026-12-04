@@ -567,7 +567,8 @@ function norm(v) {
 // Sheet layout: summary block on top, then header row containing CUSTOMER + FLAT.
 // Columns after FLAT run in fixed order:
 // CRM status, CRM date, Account status, Account date, Engg status, Engg date,
-// Delay, Quality status, Quality date, Facility status, Facility date.
+// Delay, Inspection, Quality status, Quality date, [PDI — skipped, found by its header],
+// Facility status, Facility date.
 function parseRows(rows) {
   if (!rows || rows.length === 0) return null;
 
@@ -588,6 +589,10 @@ function parseRows(rows) {
   // Positional map after FLAT (and TOWER, if it sits right after FLAT)
   let base = flatCol + 1;
   if (towerCol === flatCol + 1) base = flatCol + 2;
+  // The sheet has a PDI column between QUALITY DATE and the FACILITY status column.
+  // Find it by its header so the Facility columns land correctly with or without it.
+  const pdiCol = hdr.findIndex((c, ix) => ix > base + 9 && ix <= base + 12 && c.replace(/\s+/g, '') === 'PDI');
+  const fo = pdiCol >= 0 ? (pdiCol - (base + 10)) + 1 : 0;   // columns to skip before Facility status
   const CI = {
     sr:       srCol >= 0 ? srCol : 0,
     customer: custCol,
@@ -598,7 +603,8 @@ function parseRows(rows) {
     engg:     base + 4, engg_date: base + 5,
     delay:    base + 6,
     inspection: base + 7, qcheck: base + 8, q_date: base + 9,
-    facility: base + 10, fac_date: base + 11,
+    pdi:      pdiCol,
+    facility: base + 10 + fo, fac_date: base + 11 + fo,
   };
   console.log('Header row', hi, '— column map:', CI);
 
