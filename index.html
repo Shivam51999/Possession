@@ -414,9 +414,13 @@ function melizmaStats(rows) {
   const towerCol = hdrU.findIndex(c => c.includes('TOWER') || c.includes('BLDG') || c.includes('BUILDING'));
   let b = flatCol + 1;
   if (towerCol === flatCol + 1) b = flatCol + 2;
+  // The sheet has a PDI column between QUALITY DATE and the FACILITY status column.
+  // Find it by its header so the Facility columns land correctly with or without it.
+  const pdiCol = hdrU.findIndex((c, ix) => ix > b + 9 && ix <= b + 12 && c.replace(/\s+/g, '') === 'PDI');
+  const fo = pdiCol >= 0 ? (pdiCol - (b + 10)) + 1 : 0;   // columns to skip before Facility status
   const CI = { customer: custCol,
     crm: b, crm_date: b+1, account: b+2, acc_date: b+3,
-    engg: b+4, inspection: b+7, qcheck: b+8, q_date: b+9, facility: b+10, fac_date: b+11 };
+    engg: b+4, inspection: b+7, qcheck: b+8, q_date: b+9, facility: b+10+fo, fac_date: b+11+fo };
 
   const today = today0();
   let tot=0, paid=0, pos=0, rdy=0, brc=0;
